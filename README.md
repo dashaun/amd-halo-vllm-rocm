@@ -1,12 +1,20 @@
-# vLLM on ROCm for the AMD Ryzen AI Halo Developer Platform
+# vLLM on ROCm for AMD Ryzen AI Halo (gfx1151, Strix Halo): serve big LLMs on 192 GB unified memory
 
-Serve a large model as an OpenAI-compatible endpoint on the AMD Ryzen AI Halo
-Developer Platform (Ryzen AI Max+ PRO 495, Radeon 8065S `gfx1151`, 192 GB
-unified memory), headless, as a rootless podman service that survives reboots.
+Run [vLLM](https://github.com/vllm-project/vllm) on ROCm as an
+OpenAI-compatible API server on the AMD Ryzen AI Halo Developer Platform
+(Ryzen AI Max+ PRO 495, Radeon 8065S iGPU, `gfx1151`, 192 GB unified memory).
+It runs headless as a rootless podman + systemd service that survives reboots
+and serves many concurrent AI agents.
 
-This repo is a working recipe from one machine, written so you can repeat it on
-yours. It runs `Qwen/Qwen4-35B-A3B` in full BF16 with a DFlash2 speculative
-decoding drafter, 262K context, and prefix caching for many concurrent agents.
+This is a tested, step-by-step recipe from one machine, written so you can
+repeat it on yours. It serves `Qwen/Qwen4-35B-A3B` in full BF16 (no
+quantization) with DFlash2 speculative decoding, 262K context, and prefix
+caching. It covers the parts that are not obvious:
+
+- Raising the GPU memory limit from ~94 GiB to ~170 GiB without a BIOS change.
+- Building a `gfx1151` vLLM image with native RDNA 3.5 MoE kernels.
+- Keeping GPU access in a rootless container after a headless reboot.
+- Stopping AMD Halo Center from rebooting the box under load.
 
 ## Results on one box
 
@@ -69,6 +77,42 @@ are in [`docs/setup.md`](docs/setup.md).
    curl -s http://localhost:8000/v1/models
    URL=http://localhost:8000/v1/chat/completions N=4 ./scripts/bench.sh
    ```
+
+## Will this work on my machine?
+
+It was built and measured on the Ryzen AI Max+ PRO 495 Halo Developer Platform
+with AMD's "rex" Linux image. Other `gfx1151` (Strix Halo) systems, such as
+Ryzen AI Max+ 395 mini PCs and laptops, use the same GPU architecture, so the
+vLLM image, the model settings and the podman service should carry over. Two
+parts are specific to the Halo Developer Platform: the `ttm-config` helper
+(elsewhere, set `ttm.pages_limit` yourself) and Halo Center. Smaller memory
+configurations need a smaller model or a quantized one; see
+[`docs/model.md`](docs/model.md).
+
+## FAQ
+
+**Why does ROCm only see ~94 GiB of GPU memory on a 192 GB machine?**
+The TTM `pages_limit` in `/etc/modprobe.d/ttm.conf` caps GTT at about half of
+system memory. Raise it with `sudo /usr/libexec/amd-halo-box/ttm-config 90`
+and reboot. See [setup step 1](docs/setup.md#1-raise-the-gpu-memory-pool).
+
+**vLLM fails with `RuntimeError: No CUDA GPUs are available` after a reboot.**
+ROCm reuses the CUDA wording. The rootless container could reach `/dev/kfd`
+only through a desktop login. Add the service user to `render` and `video`.
+See [setup step 5](docs/setup.md#5-run-it-as-a-systemd-service).
+
+**The machine rebooted on its own while serving.**
+AMD Halo Center forces security updates after a 5-day countdown when someone is
+logged into the desktop. See [security updates](docs/operations.md#security-updates).
+
+**Can I use it from OpenAI-compatible clients and coding agents?**
+Yes. Point any OpenAI-compatible client at `http://<halo-host>:8000/v1` with
+model `Qwen4-35B-A3B`. Tool calling, reasoning and vision are enabled.
+
+**Is it fast?**
+It is built for capacity and concurrency: 22.9 tok/s for one request and
+42.7 tok/s across four at once, on a full-precision model that would not fit on
+most single GPUs.
 
 ## Layout
 
