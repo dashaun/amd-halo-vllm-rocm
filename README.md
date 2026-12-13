@@ -16,6 +16,9 @@ caching. It covers the parts that are not obvious:
 - Keeping GPU access in a rootless container after a headless reboot.
 - Stopping AMD Halo Center from rebooting the box under load.
 
+The full story, with every wall I hit along the way, is on my blog:
+[192 GB of Unified Memory: vLLM on ROCm on the AMD Ryzen AI Halo](https://dashaun.com/posts/vllm-rocm-amd-ryzen-ai-halo/).
+
 ## Results on one box
 
 | Measure | Value |
