@@ -143,6 +143,22 @@ This is a concurrency check, not a peak-speed test. Run it with `N=1` first for
 a baseline. On the reference box: 22.9 tok/s for one cold request and
 42.7 tok/s aggregate across 4.
 
+Each request is sent as its own agent (`x-agent-name: bench-<i>`,
+`x-app-name: bench`). To run through an OpenAI-compatible LLM gateway that
+labels its metrics by agent (for example agentgateway), point `URL` at the
+gateway and give it a token, either `TOKEN=...` or an OAuth2
+`client_credentials` grant:
+
+```
+URL=https://<gateway-host>/v1/chat/completions \
+TOKEN_URL=https://<idp-host>/oauth2/token CLIENT_ID=<client> CLIENT_SECRET=<secret> \
+N=4 ./scripts/bench.sh
+```
+
+The script prints the run's UTC start and end, so you can set a dashboard's
+time range to exactly one run. `MAX_TOKENS`, `AGENT_PREFIX` and `APP_NAME`
+are optional; see the header of `scripts/bench.sh`.
+
 ## Tuning ideas
 
 - Raise `KV_CACHE_GB` or `--max-num-seqs` after watching memory under real
