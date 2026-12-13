@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b0e14"/>
+      <stop offset="1" stop-color="#161b26"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff5a36"/>
+      <stop offset="1" stop-color="#ff9f1c"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1280" height="8" fill="url(#accent)"/>
+
+  <!-- repo -->
+  <text x="80" y="92" font-family="Menlo" font-size="24" fill="#8b95a7">github.com/dashaun/amd-halo-vllm-rocm</text>
+
+  <!-- title -->
+  <text x="80" y="200" font-family="Helvetica Neue" font-weight="bold" font-size="96" fill="#f5f7fa">vLLM on <tspan fill="url(#accent)">ROCm</tspan></text>
+  <text x="80" y="258" font-family="Helvetica Neue" font-size="36" fill="#c9d1dc">AMD Ryzen AI Halo  ·  gfx1151 (Strix Halo)  ·  192 GB unified memory</text>
+
+  <!-- memory bar: 184 GiB OS-visible scaled to 1120 px -->
+  <text x="80" y="340" font-family="Helvetica Neue" font-size="22" fill="#8b95a7">MEMORY IN USE, 184 GiB VISIBLE</text>
+  <g font-family="Helvetica Neue" font-size="20">
+    <rect x="80"   y="358" width="447" height="56" rx="6" fill="#ff5a36"/>
+    <rect x="531"  y="358" width="246" height="56" rx="6" fill="#ff9f1c"/>
+    <rect x="781"  y="358" width="118" height="56" rx="6" fill="#4cc2ff"/>
+    <rect x="903"  y="358" width="297" height="56" rx="6" fill="#2a3242"/>
+    <text x="96"  y="393" fill="#0b0e14" font-weight="bold">Qwen4-35B-A3B BF16 weights  73.5 GiB</text>
+    <text x="547" y="393" fill="#0b0e14" font-weight="bold">N-gram table  41 GiB</text>
+    <text x="795" y="393" fill="#0b0e14" font-weight="bold">KV  20 GiB</text>
+    <text x="919" y="393" fill="#8b95a7">free / headroom</text>
+  </g>
+
+  <!-- stats -->
+  <g font-family="Helvetica Neue">
+    <text x="80"  y="510" font-size="48" font-weight="bold" fill="#f5f7fa">262K</text>
+    <text x="80"  y="546" font-size="22" fill="#8b95a7">context</text>
+
+    <text x="340" y="510" font-size="48" font-weight="bold" fill="#f5f7fa">42.7 tok/s</text>
+    <text x="340" y="546" font-size="22" fill="#8b95a7">4 concurrent requests</text>
+
+    <text x="690" y="510" font-size="48" font-weight="bold" fill="#f5f7fa">BF16</text>
+    <text x="690" y="546" font-size="22" fill="#8b95a7">no quantization, DFlash2</text>
+
+    <text x="960" y="510" font-size="48" font-weight="bold" fill="#f5f7fa">/v1</text>
+    <text x="960" y="546" font-size="22" fill="#8b95a7">OpenAI-compatible API</text>
+  </g>
+
+  <text x="80" y="600" font-family="Menlo" font-size="20" fill="#5c6678">podman + systemd  ·  headless  ·  survives reboots</text>
+</svg>
