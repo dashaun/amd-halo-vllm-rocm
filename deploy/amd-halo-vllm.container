@@ -1,0 +1,39 @@
+[Unit]
+Description=vLLM on ROCm for amd-halo (Qwen4-35B-A3B BF16 + DFlash2)
+Wants=network-online.target
+After=network-online.target
+
+[Container]
+Image=localhost/vllm-strix:gfx1151
+ContainerName=amd-halo-vllm
+HostName=amd-halo-vllm
+# GPU / unified-memory access
+SecurityLabelDisable=true
+SeccompProfile=unconfined
+AddDevice=/dev/kfd
+AddDevice=/dev/dri
+GroupAdd=keep-groups
+PodmanArgs=--ipc=host --ulimit=memlock=-1:-1
+# model + cache volumes
+Volume=/var/lib/amd-halo/models:/models
+Volume=/var/lib/amd-halo/cache/vllm:/root/.cache/vllm
+Volume=/var/lib/amd-halo/cache/huggingface:/root/.cache/huggingface
+PublishPort=8000:8000
+Environment=ROLE=single
+Environment=PROFILE=qwen4bf16
+Environment=MODEL_PATH=/models/Qwen4-35B-A3B
+Environment=DRAFT_MODEL_PATH=/models/Qwen4-35B-A3B-Dflash2
+Environment=SERVED_NAME=Qwen4-35B-A3B
+Environment=API_HOST=0.0.0.0
+Environment=PORT=8000
+Environment=KV_CACHE_GB=20
+Environment=VLLM_STRIX_USB4_LOAD=0
+Environment=VLLM_STRIX_MOE_BF16_PAD=0
+Environment=EXTRA_ARGS=--enable-prefix-caching --max-num-seqs 16
+
+[Service]
+Restart=always
+TimeoutStartSec=0
+
+[Install]
+WantedBy=default.target

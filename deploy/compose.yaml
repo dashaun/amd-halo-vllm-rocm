@@ -1,0 +1,39 @@
+# Reference podman-compose file for amd-halo vLLM on ROCm (Qwen4-35B-A3B BF16 + DFlash2).
+# Coordinate with deploy/amd-halo-vllm.container (quadlet) and scripts/serve.sh.
+services:
+  amd-halo-vllm:
+    image: localhost/vllm-strix:gfx1151
+    container_name: amd-halo-vllm
+    hostname: amd-halo-vllm
+    ipc: host
+    devices:
+      - /dev/kfd
+      - /dev/dri
+    group_add:
+      - keep-groups
+    security_opt:
+      - seccomp=unconfined
+      - label=disable
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    volumes:
+      - /var/lib/amd-halo/models:/models
+      - /var/lib/amd-halo/cache/vllm:/root/.cache/vllm
+      - /var/lib/amd-halo/cache/huggingface:/root/.cache/huggingface
+    ports:
+      - "8000:8000"
+    environment:
+      ROLE: single
+      PROFILE: qwen4bf16
+      MODEL_PATH: /models/Qwen4-35B-A3B
+      DRAFT_MODEL_PATH: /models/Qwen4-35B-A3B-Dflash2
+      SERVED_NAME: Qwen4-35B-A3B
+      API_HOST: 0.0.0.0
+      PORT: "8000"
+      KV_CACHE_GB: "20"
+      VLLM_STRIX_USB4_LOAD: "0"
+      VLLM_STRIX_MOE_BF16_PAD: "0"
+      EXTRA_ARGS: "--enable-prefix-caching --max-num-seqs 16"
+    restart: always
