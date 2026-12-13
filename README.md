@@ -23,9 +23,14 @@ caching. It covers the parts that are not obvious:
 | GPU-addressable memory after `ttm-config 90` | 169.7 GiB GTT + 4.0 GiB VRAM |
 | Model | `Qwen4-35B-A3B` BF16 + DFlash2 (mean acceptance length ~3.1) |
 | Context | 262K |
-| Single request, cold | 22.9 tok/s |
-| 4 concurrent requests | 42.7 tok/s aggregate |
+| 1 request | 23.4 tok/s |
+| 4 concurrent requests | 48.3 tok/s aggregate |
+| 8 concurrent requests | 64.2 tok/s aggregate |
+| 16 concurrent requests | 105.7 tok/s aggregate, all 16 running at once |
 | Time from boot to serving | ~150 s |
+
+Measured 2026-12-13 with `scripts/bench.sh` (default prompt, ~1,000 to 1,800
+output tokens per request, streaming) through an OpenAI-compatible gateway.
 
 This box is built for capacity and concurrency rather than peak single-stream
 speed: 192 GB lets you run models that don't fit on most single GPUs.
@@ -110,8 +115,8 @@ Yes. Point any OpenAI-compatible client at `http://<halo-host>:8000/v1` with
 model `Qwen4-35B-A3B`. Tool calling, reasoning and vision are enabled.
 
 **Is it fast?**
-It is built for capacity and concurrency: 22.9 tok/s for one request and
-42.7 tok/s across four at once, on a full-precision model that would not fit on
+It is built for capacity and concurrency: 23.4 tok/s for one request and
+105.7 tok/s across 16 at once, on a full-precision model that would not fit on
 most single GPUs.
 
 ## Layout

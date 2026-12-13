@@ -28,6 +28,8 @@ loop; read the log.
 | `RuntimeError: No CUDA GPUs are available` after a reboot | The service user is not in `render`/`video`; GPU access only worked through a desktop login | `sudo usermod -aG render,video "$USER"`, then reboot |
 | GPU shows ~94 GiB GTT | TTM limit at the factory default | `sudo /usr/libexec/amd-halo-box/ttm-config 90 && sudo reboot` |
 | Out of memory during load | KV cache too large, or something else holds GPU memory | Lower `KV_CACHE_GB`; check for other model servers |
+| Concurrency stuck at 4 (`Running: 4 reqs, Waiting: N reqs` in the log) | Unquoted `Environment=EXTRA_ARGS=...` in the quadlet; systemd dropped `--max-num-seqs 16` | Quote the whole assignment, then `systemctl --user daemon-reload` and restart |
+| HTTP 524 through Cloudflare | Non-streaming request ran past Cloudflare's 100 s limit | Stream the response (`STREAM=true` in `bench.sh`) |
 | `Cubin file saved by TritonBundler not found` | Compile-cache warning | Harmless |
 | Unexpected reboot | Halo Center forced a security update (below) | Check `~/.cache/halo-lp/notifier.log` |
 

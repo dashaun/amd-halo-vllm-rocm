@@ -89,6 +89,11 @@ The `vllm-strix` entrypoint reads these settings (all in `deploy/env.example`):
 | `VLLM_STRIX_MOE_BF16_PAD=0` | Skips a padding copy that briefly breaks the 8 GiB memory-guard floor on a single 192 GB node |
 | `EXTRA_ARGS` | Extra vLLM flags; defaults to `--enable-prefix-caching --max-num-seqs 16` |
 
+The `vllm-strix` profile passes its own `--max-num-seqs 4`; the value in
+`EXTRA_ARGS` comes later on the command line and wins. In the quadlet, quote the
+whole assignment (`Environment="EXTRA_ARGS=..."`): systemd splits `Environment=`
+on spaces, and an unquoted line silently drops `--max-num-seqs 16`.
+
 The first start compiles kernels and takes several minutes. Later starts take
 about 150 s.
 
@@ -140,8 +145,18 @@ URL=http://<halo-host>:8000/v1/chat/completions N=4 ./scripts/bench.sh
 ```
 
 This is a concurrency check, not a peak-speed test. Run it with `N=1` first for
-a baseline. On the reference box: 22.9 tok/s for one cold request and
-42.7 tok/s aggregate across 4.
+a baseline. On the reference box, with about 1,000 to 1,800 output tokens per
+request:
+
+| Concurrent requests | Wall time | Aggregate |
+| --- | --- | --- |
+| 1 | ~60 s | 23.4 tok/s |
+| 4 | ~120 s | 48.3 tok/s |
+| 8 | ~150 s | 64.2 tok/s |
+| 16 | ~200 s | 105.7 tok/s |
+
+Requests stream by default (`STREAM=true`). Without streaming, a proxy such as
+Cloudflare returns HTTP 524 for any request that runs past its 100 s limit.
 
 Each request is sent as its own agent (`x-agent-name: bench-<i>`,
 `x-app-name: bench`). To run through an OpenAI-compatible LLM gateway that

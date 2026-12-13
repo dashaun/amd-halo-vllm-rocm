@@ -14,6 +14,8 @@
 #   N              concurrent requests / agents (default: 8)
 #   PROMPT         user prompt
 #   MAX_TOKENS     optional max_tokens per request
+#   STREAM         true (default) streams the response, so proxies such as
+#                  Cloudflare (100 s idle limit) do not time out long requests
 #   AGENT_PREFIX   agent name prefix (default: bench)
 #   APP_NAME       app name header (default: bench)
 #   TOKEN          bearer token for the gateway, or get one with:
@@ -26,6 +28,7 @@ MODEL="${MODEL:-Qwen4-35B-A3B}"
 N="${N:-8}"
 PROMPT="${PROMPT:-Say hello and describe the 192 GB Ryzen AI Halo developer platform.}"
 MAX_TOKENS="${MAX_TOKENS:-}"
+STREAM="${STREAM:-true}"
 AGENT_PREFIX="${AGENT_PREFIX:-bench}"
 APP_NAME="${APP_NAME:-bench}"
 
@@ -58,7 +61,11 @@ if [[ -n "${TOKEN:-}" ]]; then
   printf 'Authorization: Bearer %s\n' "$TOKEN" > "$AUTH"
 fi
 
-BODY="{\"model\":\"$MODEL\",\"messages\":[{\"role\":\"user\",\"content\":\"$PROMPT\"}]${MAX_TOKENS:+,\"max_tokens\":$MAX_TOKENS}}"
+BODY="{\"model\":\"$MODEL\",\"messages\":[{\"role\":\"user\",\"content\":\"$PROMPT\"}]${MAX_TOKENS:+,\"max_tokens\":$MAX_TOKENS}"
+if [[ "$STREAM" == true ]]; then
+  BODY="$BODY,\"stream\":true,\"stream_options\":{\"include_usage\":true}"
+fi
+BODY="$BODY}"
 
 echo "Running $N concurrent requests against $URL (agents ${AGENT_PREFIX}-1..${AGENT_PREFIX}-$N)"
 START_UTC="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -79,7 +86,7 @@ FAILED=0
 echo
 for i in $(seq 1 "$N"); do
   code="$(cat "$OUT/$i.code")"
-  t=$(grep -o '"completion_tokens":[0-9]*' "$OUT/$i.json" | cut -d: -f2 || true)
+  t=$(grep -o '"completion_tokens":[0-9]*' "$OUT/$i.json" | tail -1 | cut -d: -f2 || true)
   if [[ "$code" != 200 || -z "$t" ]]; then
     FAILED=$((FAILED + 1))
     echo "  ${AGENT_PREFIX}-$i: HTTP $code $(head -c 200 "$OUT/$i.json")"

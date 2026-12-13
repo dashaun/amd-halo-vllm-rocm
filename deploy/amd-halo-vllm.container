@@ -29,7 +29,8 @@ Environment=PORT=8000
 Environment=KV_CACHE_GB=20
 Environment=VLLM_STRIX_USB4_LOAD=0
 Environment=VLLM_STRIX_MOE_BF16_PAD=0
-Environment=EXTRA_ARGS=--enable-prefix-caching --max-num-seqs 16
+# Quote the whole assignment: systemd splits Environment= on spaces.
+Environment="EXTRA_ARGS=--enable-prefix-caching --max-num-seqs 16"
 
 [Service]
 Restart=always

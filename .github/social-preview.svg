@@ -38,8 +38,8 @@
     <text x="80"  y="510" font-size="48" font-weight="bold" fill="#f5f7fa">262K</text>
     <text x="80"  y="546" font-size="22" fill="#8b95a7">context</text>
 
-    <text x="340" y="510" font-size="48" font-weight="bold" fill="#f5f7fa">42.7 tok/s</text>
-    <text x="340" y="546" font-size="22" fill="#8b95a7">4 concurrent requests</text>
+    <text x="340" y="510" font-size="48" font-weight="bold" fill="#f5f7fa">105.7 tok/s</text>
+    <text x="340" y="546" font-size="22" fill="#8b95a7">16 concurrent requests</text>
 
     <text x="690" y="510" font-size="48" font-weight="bold" fill="#f5f7fa">BF16</text>
     <text x="690" y="546" font-size="22" fill="#8b95a7">no quantization, DFlash2</text>
